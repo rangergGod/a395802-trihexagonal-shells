@@ -1,0 +1,6 @@
+name = "trihex"
+version = "0.1.0"
+defaultTargets = ["Trihex"]
+
+[[lean_lib]]
+name = "Trihex"
