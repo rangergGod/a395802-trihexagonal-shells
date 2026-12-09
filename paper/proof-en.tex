@@ -1,0 +1,334 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,graphicx}
+\usepackage[left=24mm,right=24mm,top=23mm,bottom=22mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{xcolor,fancyhdr}
+\usepackage{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\definecolor{ink}{HTML}{16323F}
+\definecolor{teal}{HTML}{126B68}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+ pdftitle={Minimum enclosing shells in the trihexagonal tiling (OEIS A395802)},
+ pdfauthor={rangergGod (GitHub publication)},
+ pdfsubject={Exact minimum shell size for every connected hole, with a Lean 4 proof},
+ pdfkeywords={OEIS A395802, trihexagonal tiling, 3.6.3.6, minimum enclosing shell, discrete isoperimetry, Lean 4}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Minimum enclosing shells in the trihexagonal tiling}
+\fancyhead[R]{\small\sffamily\color{teal}OEIS A395802}
+\fancyfoot[L]{\small\sffamily\color{ink}English edition \enspace / \enspace 9 December 2026}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.36em plus .05em minus .05em}
+\raggedbottom
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\repo}{https://github.com/rangergGod/a395802-trihexagonal-shells}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.2ex plus -.4ex}{.65ex}{\Large\sffamily\bfseries\color{ink}}}
+\makeatother
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\small\bfseries\color{teal}DISCRETE GEOMETRY \quad / \quad OEIS A395802}\par
+\vspace{.8em}
+{\sffamily\bfseries\color{ink}\fontsize{25}{28}\selectfont Minimum enclosing shells in the\\trihexagonal tiling\par}
+\vspace{.4em}
+{\sffamily\small\href{\repo}{rangergGod / GitHub project}\enspace$\cdot$\enspace English edition, 9 December 2026}\par
+\vspace{.55em}
+\textbf{Abstract.} We determine the smallest connected shell enclosing exactly $n$
+connected cells in the infinite trihexagonal tiling for every positive integer $n$.
+A separating walk bounds the hole by three pairs of support lines. Balanced
+lattice hexagons attain the bound, and independent exchanges of triangular
+cells fill the gaps between successive capacities. In particular
+$a(n)=4\sqrt n+O(1)$. The exact minimum has been formalized in Lean~4.
+
+\section{The minimum shell size}
+The trihexagonal tiling has vertex configuration $3.6.3.6$. Cells are adjacent
+when they share an edge. An \emph{enclosure} consists of a finite nonempty hole
+$H$ and a disjoint finite shell $S$. The hole, shell and remaining exterior
+must each be connected, and every neighbor of $H$ outside $H$ must belong
+to $S$. Write $a(n)$ for the least $|S|$ with $|H|=n$. This is the problem
+of Peter Exley in \href{https://oeis.org/A395802}{OEIS A395802}.
+
+\textbf{Theorem.} We have $a(1)=5$, $a(2)=\cdots=a(7)=11$, and $a(8)=15$.
+For $n\ge9$ define $A=\{t^2:t\ge1,\ t\equiv0,2\pmod3\}$ and
+$B=\{9j^2-3j+1:j\ge1\}$, with $t,j$ integers. Then
+\[
+ \boxed{\quad a(n)=2\lceil 2\sqrt n\rceil+1
+        +2\,\ind{n\in A}-2\,\ind{n\in B}.\quad}
+\]
+Here $\ind{P}$ is $1$ when $P$ holds and $0$ otherwise.
+For example $31=9\cdot2^2-3\cdot2+1$, so $a(31)=23$, while $a(32)=25$.
+
+\begin{center}
+\includegraphics[width=.85\linewidth]{shell-swap.pdf}
+\end{center}
+{\small\textbf{Figure 1.} A side-two lattice hexagon encloses seven sites and 24 triangular faces (left).
+Switching the bridge at the marked edge transfers one face from the hole to the shell (right).
+Each shell has 12 boundary sites and 11 bridge faces.}\par
+
+\newpage
+\section{A short walk around an arbitrary hole}
+
+Let \(L\) be the unit triangular lattice formed by the centers of the hexagonal
+cells. Each triangular cell corresponds to the barycenter of an elementary face
+of \(L\). Join each barycenter to its three corners. The resulting plane graph
+\(G\) records precisely the original cell adjacencies. Each face of \(G\) is
+a convex quadrilateral with two opposite lattice sites and two opposite
+barycenters.
+
+\textbf{Separation lemma.} If a shell \(S\) of \(s\) cells encloses \(H\),
+there is a closed walk on the unit edges of \(L\) of length at most
+\(\lfloor(s+1)/2\rfloor\) that avoids every center in \(H\) and has odd winding
+number around each of them.
+
+\emph{Proof.}
+Write \(E\) for the vertices outside \(H\cup S\). Triangulate each quadrilateral
+of \(G\) by a diagonal that introduces no \(H\)--\(E\) edge. Such a choice
+always exists. If one diagonal joins \(H\) to \(E\), both ends of the other
+diagonal belong to \(S\), since each is adjacent in \(G\) to both ends of the
+first.
+
+Select all triangles incident to a vertex in \(H\), and take their boundary
+modulo two, so that shared edges cancel. The remaining edges have both ends in
+\(S\). Indeed, both triangles along an edge incident to \(H\) were selected,
+and no selected triangle contains a vertex of \(E\). Fix \(h\in H\). This
+boundary has odd crossing parity about \(h\): take a nearby point inside one
+triangle incident to \(h\) and count crossings along a generic ray from that
+point. Exactly one selected triangle contains the point, and moving the point
+back to \(h\) crosses no surviving boundary edge.
+
+Take a spanning tree of the original adjacency graph on \(S\). For each
+surviving edge, adjoin the unique tree path between its endpoints. The sum of
+these closed walks modulo two equals the surviving boundary: the added tree
+edges have even degree at every vertex, and a finite tree has no nonempty
+even-degree subgraph. Thus at least one walk has odd crossing parity about
+\(h\). It consists of a nontree edge and a simple tree path, so is a simple
+cycle \(C\) with at most \(s\) vertices and at most one added diagonal. Every
+vertex of \(H\) lies inside \(C\), because paths in \(H\) are disjoint from
+this cycle in the planar triangulation.
+
+If the added edge joins two barycenters \(F,F'\), replace it by \(F,w,F'\),
+using the lattice site \(w\) on its exterior side. The intervening half of
+the quadrilateral has its open interior outside \(C\); hence \(w\) is outside
+or on \(C\), and the closed half contains no vertex of \(H\). A site-to-site
+diagonal is already a unit edge of \(L\). Now straighten each remaining
+site--barycenter--site passage to the edge between its sites, deleting a
+backtrack when the sites coincide. Each move sweeps only a triangle whose
+vertices are the three passage points and which contains no other cell center.
+Consequently all hole centers retain their winding parity.
+
+If \(C\) contains \(k\) sites, its vertex count is \(2k\), \(2k-1\), or
+\(2k+1\), according as the extra diagonal is absent, joins sites, or joins
+barycenters. The corresponding walk lengths are at most \(k\), \(k\), and
+\(k+1\). Each satisfies the claimed bound, even if the resulting walk touches
+itself. \(\square\)
+
+\newpage
+\section{Counting the cells between the support lines}
+Use integer coordinates $x,y$ in a unit basis at $60^\circ$ and put $z=x+y$.
+Take the minimum and maximum of each of $x,y,z$ on the separating walk.
+Their six supporting lines enclose a convex lattice polygon $K$. Every hole
+center lies strictly between each pair of supports. Indeed, a center on or
+beyond a support line could move immediately into the outer half-plane and
+escape to infinity without meeting the walk, which would give winding number
+zero. The walk avoids the centers themselves.
+
+Write $u,v,w$ for the three widths. Each is a positive integer, as nonzero
+winding requires a nondegenerate polygon. Translating the $x,y$ minima to
+zero gives the description
+\[
+ 0\le x\le u,\qquad 0\le y\le v,\qquad d\le x+y\le u+v-e .
+\]
+Every extreme is attained, so $0\le d,e\le\min(u,v)$ and $d+e=u+v-w$.
+Put $q=u+v+w$. A unit lattice step changes exactly two of the three
+coordinates by one in absolute value. Around a convex polygon each
+coordinate has total variation twice its width. It follows that the perimeter
+of $K$ is $q$ unit edges. The same variation on any closed walk attaining
+the extremes is at least twice each width, so its length is at least $q$.
+
+Let $T$ be the number of elementary triangular faces in $K$, and $I$ the
+number of strictly interior lattice sites. The coordinate parallelogram contains $2uv$
+elementary faces, and its two removed corner triangles contain $d^2$ and
+$e^2$. A direct expansion gives
+\[
+ \frac{q^2}{6}-T
+ =\frac{(u-v)^2+(v-w)^2+(w-u)^2}{3}
+   +\frac{(d-e)^2}{2},\qquad T=2uv-d^2-e^2.
+\]
+Triangulating $K$ gives $I+q$ vertices and $(3T+q)/2$ edges. Euler's
+formula yields $I=1+(T-q)/2$. In particular $T\equiv q\pmod2$. A triangular
+cell with center in $K$ belongs to a face of $K$, since the support lines
+are lattice lines. Consequently $n\le T+I$. Rounding $q^2/6$ down to the
+parity of $q$ gives
+\begin{align*}
+ T &\le T_q=q+2\left\lfloor(q^2-6q)/12\right\rfloor,\\
+ n &\le M(q)=q+1+3\left\lfloor(q^2-6q)/12\right\rfloor.
+\end{align*}
+
+\textbf{Small perimeters.} For $3\le q\le5$, the bound on $I$ is zero.
+Triangular cells do not share edges with one another, so connectedness gives
+$n\le1$. For $q=6,7$, there is at most one interior site. A connected hole
+then has at most that site and its six incident faces, hence $n\le7$.
+Set $C(0)=C(1)=C(2)=0$, $C(3)=C(4)=C(5)=1$, $C(6)=C(7)=7$ and
+$C(q)=M(q)$ for $q\ge8$. We have proved $n\le C(q)$ for some
+$q\le\lfloor(s+1)/2\rfloor$.
+
+\newpage
+\section{Enclosures attaining the bound}
+
+Fix $p=6$ or $p\ge8$. Choose the three axial widths as evenly as possible:
+\[
+ u=\left\lfloor p/3\right\rfloor,\qquad
+ v=\left\lfloor(p+1)/3\right\rfloor,\qquad
+ w=\left\lfloor(p+2)/3\right\rfloor.
+\]
+Put $k=u+v-w$, $d=\lfloor k/2\rfloor$ and $e=k-d$. Consider the polygon
+\[
+ K_p=\{(x,y)\in[0,u]\times[0,v]: d\le x+y\le u+v-e\}.
+\]
+Here $1\le d,e<\min(u,v)$. Indeed, $u-1\le k\le u$ and $u\ge3$ for
+$p\ge9$; for $p=6,8$ both cuts are $1$. Thus $K_p$ has six sides of positive
+integer length, each interior angle is $120^\circ$, and the perimeter is
+$u+v+w=p$. If $T$ counts its elementary triangular faces, then
+\[
+ \frac{p^2}{6}-T
+ =\frac{(u-v)^2+(v-w)^2+(w-u)^2}{3}
+   +\frac{(d-e)^2}{2}
+ \le \frac23+\frac12<2 .
+\]
+Since $T\equiv p\pmod2$, this attains $T_p$, the largest integer at most
+$p^2/6$ having the parity of $p$. Taking all the triangular faces in $K_p$
+and all its strictly interior lattice sites therefore gives a set $H$ of
+$M(p)$ cells.
+
+\paragraph{Connectivity inside the polygon.}
+For any one of the three lattice directions, the parallel lines through
+lattice sites cut $K_p$ in segments. On either supporting line the segment
+has length at least one. Moving one lattice line inward increases the length
+of that supporting segment by one: its endpoints follow the two adjacent
+sides, each at least one unit long. The length of a parallel section of a
+convex polygon is concave as a function of its offset. Hence every
+intermediate lattice line cuts a segment of length at least two.
+A unit edge joining two boundary sites must therefore lie on the boundary:
+on an intermediate line it would have to span the whole section.
+If all three corners of an elementary face inside $K_p$ were boundary
+sites, all three edges would lie on the boundary, impossible for a hexagon
+with six positive sides. Consequently every such face meets a strictly
+interior site.
+
+The strictly interior sites are connected by lattice steps. Between two
+such sites, if the required changes of $x$ and $y$ have opposite signs,
+first take steps of type $\pm(1,-1)$ until one coordinate agrees, then
+correct the other. For changes of the same sign, correct the coordinates
+in turn. At every step $x,y,x+y$ stay between their respective endpoint
+values. Each step lifts to a path in $H$ through an incident triangular
+face, which proves that $H$ is connected in the incidence graph.
+
+\newpage
+\paragraph{The shell and its exterior.}
+Put all $p$ boundary sites in $S$. Omit one boundary unit edge and, along
+each of the other $p-1$ edges, add the exterior triangular face to $S$.
+That face has precisely one strictly exterior corner, so these faces are
+distinct. They connect the boundary sites in a path and give $|S|=2p-1$.
+Every face incident to a strictly interior site is in $K_p$, and every
+corner of a face in $K_p$ is in $H$ or $S$. Thus $S$ contains all outside
+neighbors of $H$.
+
+Any strictly exterior site violates a supporting inequality; it can
+continue in a lattice direction increasing that violation until it reaches
+the boundary of a large lattice hexagon surrounding $K_p$. Choosing the
+same large hexagon for two given sites connects them along its perimeter.
+Two consecutive exterior sites can be joined through an incident face,
+since all shell faces have only one exterior corner. Every remaining
+exterior face has an exterior corner, so the entire complement is connected.
+
+\paragraph{Removing one cell at a time.}
+At any bridged edge, return the exterior face to the exterior and move the
+interior face into $S$. The interior face has two boundary corners and one
+strictly interior corner, so it was a leaf of $H$. The moves involve
+distinct leaves, preserve the path through all boundary sites, and attach
+each returned face to its exterior corner. The hole, shell and exterior
+therefore stay connected; no new hole--exterior adjacency is created.
+Independently switching any number of bridges realizes every integer
+\[
+                    M(p)-(p-1)\ \le n\le\ M(p)
+\]
+with exactly $2p-1$ shell cells. In particular, $p=6$ gives every
+$n=2,\ldots,7$. For $n=1$, take a single triangular face, surround it by
+its three corner sites and bridge two of its edges with exterior faces.
+The exterior sites connect by the same outward-path argument, giving a
+five-cell shell.
+
+\section{Inverting the capacity}
+For $p\ge8$, substituting $p=2h$ or $2h+1$ in $M(p)$, then checking $h$
+modulo three, gives
+\begin{align*}
+ C(2h)&=h(h-1)+\ind{3\mid h},\\
+ C(2h+1)&=h^2-\ind{h\not\equiv1\pmod3}.
+\end{align*}
+In particular $C(7)=7$, $C(8)=12$. The differences $C(p)-C(p-1)$ for
+$p\ge9$ satisfy $1\le C(p)-C(p-1)\le p$: for even $p=2h$ the difference
+is $h-1$ plus at most two indicators, and for odd $p=2h+1$ it is $h$
+minus at most two. The same bounds hold for $p=8$. Hence $C$ is
+nondecreasing. If $C(p-1)<n\le C(p)$ for $p\ge8$, then
+$M(p)-(p-1)\le n\le M(p)$, so switching bridges realizes this $n$.
+Together with the small cases and the separating-walk bound, this proves
+\[
+ a(n)=2\min\{p\ge3:C(p)\ge n\}-1 .
+\]
+
+\newpage
+\section{The two rounding corrections}
+Compare $C(p)$ with $D(p)=\lfloor (p-1)^2/4\rfloor$. The least integer
+$p\ge1$ for which $D(p)\ge n$ is $p_0=1+\lceil2\sqrt n\rceil$.
+At an even index $p=2h$, the capacity exceeds $D(p)=h(h-1)$ by one
+precisely when $3\mid h$. The single hole size that then fits one index
+earlier is $n=h(h-1)+1=9j^2-3j+1$, with $h=3j$.
+At an odd index $p=2h+1$, the capacity falls one below $D(p)=h^2$
+precisely when $h\equiv0,2\pmod3$. Thus the square $n=h^2$ needs one
+index more. Consecutive baseline capacities differ by at least three
+throughout $p\ge8$, so no adjustment skips a second index. The two
+exceptional sets are disjoint, since
+$(3j-1)^2<9j^2-3j+1<(3j)^2$.
+
+For $n\ge13$, all indices involved are in the parity formulas. For
+$n=9,10,11,12$ the exact minimum is $15$ throughout by $C(7)=7$ and
+$C(8)=12$; the square correction raises the baseline from $13$ to $15$
+at $n=9$. Multiplying the index corrections by two in $2p-1$ gives the
+formula in Section~1. \hfill$\square$
+
+\textbf{Comparison with the sequence entry.} The entry for A395802 records
+initial values and a proposed capacity bound $\lfloor(s^2+6)/18\rfloor$.
+At $s=23$ that expression gives $29$, while Figure~1 encloses $31$ cells.
+The \href{https://devpost.com/software/rbc-buddies}{Triviality project}
+previously exhibited a $23$-cell shell enclosing $31$ cells. Here the lower
+bound proves its optimality at $n=31$, and the formula gives the minimum
+for every positive $n$.
+
+\section{Checking the formal statement}
+The \href{\repo}{public Lean project} represents a hexagonal cell by an
+integer lattice site and a triangular cell by one of two oriented faces.
+Its definition \texttt{IsMinimum} asserts both existence at the stated
+size and a lower bound for every enclosure. The machine-checked statement
+of the corrected square-root formula is \texttt{Trihex.minimum\_formula}.
+The formal development implements the separation argument using integer
+crossing parity. It counts sites and faces by lattice rows, yielding the
+same capacity bound. With Lean 4.24.0, run these commands in the repository:
+\begin{quote}\ttfamily
+lake build\\
+lake env lean Audit.lean
+\end{quote}
+The audit prints the theorem and its axiom dependencies. It also checks the
+22 tabulated terms and $a(31)=23$.
+See the \href{\repo/blob/main/Trihex/Model.lean}{cell model},
+\href{\repo/blob/main/Trihex/Minimum.lean}{minimum theorem} and
+\href{\repo/blob/main/Audit.lean}{audit file}.
+
+{\small\textbf{Credits and sources.} Peter Exley posed the sequence problem in
+\href{https://oeis.org/A395802}{OEIS A395802}. The earlier example is credited
+above. OpenAI Codex developed proof arguments and substantially generated
+the Lean source and the Chinese and English manuscripts. The
+\href{\repo/releases/tag/v1.0.0}{project release} includes both language editions.}
+\end{document}

@@ -1,10 +1,12 @@
-# Minimum enclosing shells in the trihexagonal tiling
+# Minimum enclosing shells in the trihexagonal tiling (OEIS A395802)
 
-This repository gives an exact formula for the minimum number of cells in a connected shell around a connected hole of any positive size in the infinite trihexagonal tiling. The Lean 4.24.0 theorem `Trihex.minimum_all` proves both that the minimum is attained and that every admissible shell is at least this large. Peter Exley introduced the problem as [OEIS A395802](https://oeis.org/A395802).
+This repository gives an exact formula for the minimum number of cells in a connected shell around a connected hole of any positive size in the infinite trihexagonal tiling. Peter Exley introduced this discrete isoperimetric problem as [OEIS A395802](https://oeis.org/A395802). Cells of the 3.6.3.6 Archimedean tiling (the kagome tiling) are adjacent when they share an edge. The shell contains every external neighbor of the hole, and the exterior of their union must be connected.
 
-[Chinese proof (PDF)](proof-zh.pdf) · [Main Lean theorem](Trihex/Minimum.lean) · [Audit and numerical checks](Audit.lean)
+[English proof (PDF)](proof-en.pdf) · [English proof (searchable LaTeX)](paper/proof-en.tex) · [Chinese proof (PDF)](proof-zh.pdf) · [Main Lean theorem](Trihex/Minimum.lean) · [Audit and numerical checks](Audit.lean)
 
-**AI contribution.** OpenAI Codex was used throughout the mathematical investigation. It developed proof arguments and substantially generated both the Lean source and the Chinese proof draft. Verification used Lean's kernel. To reproduce the checks with the pinned toolchain, run `lake build` and then `lake env lean Audit.lean`.
+**Exact minimum.** For a hole of $n$ cells, $a(1)=5$, $a(n)=11$ for $2\le n\le7$, and $a(8)=15$. For $n\ge9$, start with $2\lceil2\sqrt{n}\rceil+1$. Add two when $n=t^2$ for a positive integer $t$ congruent to 0 or 2 modulo 3. Subtract two when $n=9j^2-3j+1$ for a positive integer $j$. For example, $a(31)=23$ and $a(32)=25$. The Lean theorem `Trihex.minimum_all` proves attainability and optimality for every positive $n$.
+
+**AI contribution and verification.** OpenAI Codex developed proof arguments and substantially generated the Lean source and the Chinese and English manuscripts. The formal proof was checked by the Lean 4.24.0 kernel. To reproduce the checks with the pinned toolchain, run `lake build` and then `lake env lean Audit.lean`.
 
 ## 三角六边形铺砌的最小围壳 · Lean 4 证明
 
@@ -59,4 +61,4 @@ lake env lean Audit.lean
 
 例如 $n=31$ 属于 $B$（取 $j=2$），所以 $a(31)=2\lceil\sqrt{124}\rceil+1-2=23$。工程还核查了 $\lfloor(23^2+6)/18\rfloor=29<31$，故 OEIS 条目中提出的那个容量猜想在壳预算 23 时失效。此前 [Triviality 项目](https://devpost.com/software/rbc-buddies)已公开给出 23 格壳围住 31 格的反例构形，本仓库的主定理则给出所有孔洞大小的最小壳格数。
 
-[中文证明稿](proof-zh.pdf)给出几何论证与公式推导。原题由 Peter Exley 提出。研究过程中使用了 OpenAI Codex 探索和发展证明、编写 Lean 源码及起草中文证明稿。
+[中文证明稿](proof-zh.pdf)和[英文证明稿](proof-en.pdf)给出几何论证与公式推导。原题由 Peter Exley 提出。研究过程中使用了 OpenAI Codex 探索和发展证明、编写 Lean 源码及起草中英文证明稿。
